@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            position: relative;
+        }
+
+        .state {
+            display: none;
+        }
+
+        .state.active {
+            display: block;
+            width: 100%;
+            height: 100vh;
+        }
+
+        /* Esconder conteúdo até vídeo acabar (pausar) */
+        .state.active.content-hidden .question-container,
+        .state.active.content-hidden .form {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in;
+        }
+
+        .state.active:not(.content-hidden) .question-container,
+        .state.active:not(.content-hidden) .form {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .form {
+            position: absolute;
+            width: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .form input {
+            width: 100%;
+            border: 1px solid transparent;
+            height: 60px;
+            margin-bottom: 30px;
+            padding: 0px 30px;
+            border-radius: 15px;
+        }
+
+        /* Círculo de Carregamento */
+        .loading-circle-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .loading-circle {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .loading-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .loading-circle-bg {
+            stroke: #E8D5C4;
+            fill: none;
+            stroke-width: 4;
+        }
+
+        .loading-circle-progress {
+            stroke: #8B7355;
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            animation: fillCircle 22s linear forwards;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+        }
+
+        @keyframes fillCircle {
+            0% {
+                stroke-dashoffset: 251.2;
+            }
+            100% {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        /* Loading container para CADASTRO e QUESTION */
+        .state .loading-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in;
+            z-index: 10;
+        }
+
+        .state.active.content-hidden .loading-container {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
+        .state.active:not(.content-hidden) .loading-container {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <main id="app">
+
+        <section class="state active" data-next data-state="IDLE"
+            style="background-image: url('../assets/img/bg-home.jpg'); background-size: 100%; background-repeat: no-repeat;">
+        </section>
+
+        <section class="state" data-state="CADASTRO"
+            style="background-image: url('../assets/img/bg-question-led.jpg'); background-size: cover; background-repeat: no-repeat;">
+            <div class="loading-container">
+                <div class="loading-circle-container">
+                    <div class="loading-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="loading-circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="loading-circle-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="form">
+                <input id="user-name" placeholder="Nome" />
+                <input id="user-birth" type="text" placeholder="Data de Nascimento" inputmode="numeric" />
+                <img data-save-cadastro src="../assets/img/btn-next.png" alt="">
+            </div>
+        </section>
+
+        <section class="state" data-state="QUESTION"
+            style="background-image: url('../assets/img/bg-question-led.jpg'); background-size: cover; background-repeat: no-repeat;">
+            <div class="loading-container">
+                <div class="loading-circle-container">
+                    <div class="loading-circle">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="loading-circle-bg" cx="50" cy="50" r="40"></circle>
+                            <circle class="loading-circle-progress" cx="50" cy="50" r="40"></circle>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="question-container">
+                <!-- <img id="question-image" alt="Pergunta" /> -->
+                <div id="question-options"></div>
+            </div>
+        </section>
+
+
+        <section class="state" data-state="SYMBOL" style="background-image: url('../assets/img/bg-question-led.jpg'); background-size: cover; background-repeat: no-repeat;">
+            <h2>Escolha os símbolos</h2>
+
+            <div class="caroussel-wrapper">
+                <button class="carousel-nav prev">‹</button>
+
+                <div class="carousel-viewport">
+                    <div id="symbols" class="carousel"></div>
+                </div>
+
+                <button class="carousel-nav next">›</button>
+            </div>
+        </section>
+
+
+        <section class="state" data-state="RESULTADO" style="background-image: url('../assets/img/bg-question-led.jpg'); background-size: cover; background-repeat: no-repeat;">
+            <div style="position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; top: 0; left: 0;">
+                <div id="resultado-waiting" style="opacity: 1; pointer-events: auto; transition: opacity 0.5s ease-in-out; text-align: center;">
+                    <h2 style="font-size: 32px; color: #8B7355; margin: 0 0 10px 0;">
+                        Aguarde, seu café está sendo lido.
+                    </h2>
+                    <div class="loading-circle-container">
+                        <div class="loading-circle">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="loading-circle-bg" cx="50" cy="50" r="40"></circle>
+                                <circle class="loading-circle-progress" cx="50" cy="50" r="40"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="resultado-completed" style="opacity: 0; pointer-events: none; transition: opacity 0.5s ease-in-out; text-align: center;">
+                    <h2 style="font-size: 32px; color: #8B7355; margin-bottom: 40px;">Leitura realizada</h2>
+                    <img data-next src="../assets/img/btn-next.png" alt="">
+                </div>
+            </div>
+        </section>
+
+        <section class="state" data-restart data-state="QRCODE" style="background-image: url('../assets/img/bg-final.jpeg'); background-size: cover; background-repeat: no-repeat;">
+            <div id="qrcode-container"></div>
+        </section>
+
+    </main>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../assets/js/oracleTexts.js"></script>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Máscara de data DD/MM/AAAA
+        const birthInput = document.getElementById("user-birth");
+        
+        if (birthInput) {
+            birthInput.addEventListener("input", function(e) {
+                let value = e.target.value.replace(/\D/g, ""); // Remove tudo que não é número
+                
+                if (value.length > 8) {
+                    value = value.slice(0, 8); // Limita a 8 dígitos
+                }
+                
+                let formatted = "";
+                if (value.length > 0) {
+                    formatted = value.slice(0, 2); // DD
+                }
+                if (value.length > 2) {
+                    formatted += "/" + value.slice(2, 4); // MM
+                }
+                if (value.length > 4) {
+                    formatted += "/" + value.slice(4, 8); // AAAA
+                }
+                
+                e.target.value = formatted;
+            });
+        }
+
+        // Capitalizar primeira letra do nome e bloquear espaços
+        const nameInput = document.getElementById("user-name");
+        
+        if (nameInput) {
+            nameInput.addEventListener("input", function(e) {
+                let value = e.target.value;
+                
+                // Remove espaços
+                value = value.replace(/\s/g, "");
+                
+                // Capitaliza primeira letra
+                if (value.length > 0) {
+                    value = value.charAt(0).toUpperCase() + value.slice(1);
+                }
+                
+                e.target.value = value;
+            });
+        }
+
+        // Controlar transição no estado RESULTADO
+        let resultadoTimeout = null;
+        let resultadoTimerStarted = false;
+
+        // Monitorar mudanças de estado
+        const app = document.getElementById("app");
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                const resultadoSection = document.querySelector(".state[data-state='RESULTADO']");
+                
+                if (resultadoSection && resultadoSection.classList.contains("active")) {
+                    // Entrou no estado RESULTADO - só iniciar se não foi iniciado ainda
+                    if (!resultadoTimerStarted) {
+                        resetResultadoTimer();
+                    }
+                } else {
+                    // Saiu do estado RESULTADO
+                    if (resultadoTimeout) {
+                        clearTimeout(resultadoTimeout);
+                        resultadoTimeout = null;
+                    }
+                    resultadoTimerStarted = false; // Reset para próxima vez que entrar
+                }
+            });
+        });
+
+        observer.observe(app, { subtree: true, attributes: true, attributeFilter: ['class'] });
+
+        function resetResultadoTimer() {
+            // Mostrar texto inicial
+            const waitingDiv = document.getElementById("resultado-waiting");
+            const completedDiv = document.getElementById("resultado-completed");
+            
+            if (waitingDiv && completedDiv) {
+                waitingDiv.style.opacity = "1";
+                waitingDiv.style.pointerEvents = "auto";
+                completedDiv.style.opacity = "0";
+                completedDiv.style.pointerEvents = "none";
+                resultadoTimerStarted = true;
+
+                // Limpar timeout anterior se existir
+                if (resultadoTimeout) {
+                    clearTimeout(resultadoTimeout);
+                }
+
+                // Após 22 segundos, mostrar texto de conclusão
+                resultadoTimeout = setTimeout(() => {
+                    if (waitingDiv && completedDiv) {
+                        waitingDiv.style.opacity = "0";
+                        waitingDiv.style.pointerEvents = "none";
+                        completedDiv.style.opacity = "1";
+                        completedDiv.style.pointerEvents = "auto";
+                        console.log("✅ Resultado completed - button is now visible and clickable");
+                    }
+                }, 22000);
+            }
+        }
+
+
+    </script></body>
+
+</html>

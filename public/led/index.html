@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #led-container {
+            width: 768px;
+            height: 1152px;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        /* Animação de Slide Down */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .resultado-top-image {
+            opacity: 0;
+            background-image: url('../assets/img/top-leitura.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 768px;
+            height: 227px;
+        }
+
+        .resultado-top-image.show {
+            animation: slideDown 0.8s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="led-container">
+        <!-- VIDEO BASE (sempre presente) -->
+        <video
+          id="videoA"
+          muted
+          playsinline
+          preload="auto"
+          class="bg-video active">
+        </video>
+
+        <video
+          id="videoB"
+          muted
+          playsinline
+          preload="auto"
+          class="bg-video">
+        </video>
+
+        <!-- CAMADA DE CONTEÚDO (somente RESULTADO) -->
+        <div id="overlay" style="
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+        ">
+
+            <section class="state" data-state="RESULTADO">
+                <div class="resultado-container">
+                    
+                    <div class="resultado-top-image">
+                        <img src="../assets/img/logo.png" alt="Logo">
+                    </div>
+
+                    <div class="resultado-texto">
+                        <div id="resultado-mensagem"></div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="state" data-state="QRCODE">
+                <div class="qrcode-container">
+                    <div id="led-qrcode-display"></div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="../assets/js/oracleTexts.js"></script>
+    <script src="../assets/js/led.js"></script>
+
+</body>
+
+</html>

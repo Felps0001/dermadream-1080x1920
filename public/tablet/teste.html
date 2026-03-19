@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Efeito Areia</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #111;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+    <div class="wind"></div>
+
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const particles = [];
+const wind = 1.2; // força do vento
+
+// ====== DESENHA TEXTO ======
+ctx.fillStyle = "#fff";
+ctx.font = "bold 140px serif";
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText("AREIA", canvas.width / 2, canvas.height / 2);
+
+// ====== TRANSFORMA TEXTO EM PARTÍCULAS ======
+const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+for (let y = 0; y < canvas.height; y += 4) {
+  for (let x = 0; x < canvas.width; x += 4) {
+    const index = (y * canvas.width + x) * 4;
+    if (imageData.data[index + 3] > 128) {
+      particles.push({
+        x,
+        y,
+        vx: Math.random() * 0.5,
+        vy: Math.random() * 0.5 - 0.25,
+        life: 100 + Math.random() * 100
+      });
+    }
+  }
+}
+
+// ====== ANIMAÇÃO ======
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach(p => {
+    p.vx += wind * 0.01;
+    p.vy += (Math.random() - 0.5) * 0.02;
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life--;
+
+    ctx.fillStyle = `rgba(230, 210, 160, ${p.life / 200})`;
+    ctx.fillRect(p.x, p.y, 1, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>
